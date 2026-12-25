@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>火柴人夜戰</title>
+<meta name="claude:search" content="火柴人夜戰是立體的打鬥小遊戲。全黑的樹林、一輪月亮，白色火柴人用拳頭或刀，一路打倒撲過來的忍者，最後對上忍者頭目。站在鏡頭前出拳、蹲、跳、雙手合起來集氣、舉高雙手放大招，也可以用手指點和滑，或用鍵盤玩。3D stickman ninja fighting game, dark forest, motion control.">
+<meta name="description" content="全黑的樹林裡，白色火柴人一路打忍者。站在鏡頭前出拳、蹲、跳，集氣放大招。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="火柴人夜戰">
+<meta property="og:description" content="全黑的樹林裡，白色火柴人一路打忍者。用手指玩，或站在鏡頭前出拳、蹲、跳，集氣放大絕招。">
+<meta property="og:url" content="https://ykhlll-oss.github.io/huochai-fight/">
+<meta property="og:image" content="https://ykhlll-oss.github.io/huochai-fight/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script type="importmap">{"imports": {"./audio.js": "./audio.js?v=12251621", "./body.js": "./body.js?v=12251621", "./figure.js": "./figure.js?v=12251621", "./forest.js": "./forest.js?v=12251621", "./fx.js": "./fx.js?v=12251621", "./move.js": "./move.js?v=12251621"}}</script>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Noto+Sans+TC:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=12251621">
+</head>
+<body data-mode="title">
+<canvas id="view"></canvas>
+<div id="words" aria-hidden="true"></div>
+<div id="load">月亮升起中…</div>
+<main class="title">
+  <h1><span>火柴人</span><span>夜戰</span></h1>
+  <div class="menu">
+    <div class="arms" role="group" aria-label="武器"><button data-w="knife">刀</button><button data-w="fist">拳頭</button></div>
+    <button id="go"><b>開始</b><small>方向鍵和空白鍵</small></button>
+    <button id="goBody"><b>用身體玩</b><small>開鏡頭，離螢幕約兩公尺站著打</small></button>
+    <p id="best"></p>
+  </div>
+</main>
+<div class="hud">
+  <div class="left"><div id="hp" role="img"></div><div id="ki"><i></i></div></div>
+  <div id="combo"><b></b><span>連擊</span></div>
+  <div id="boss" hidden><span>忍者頭目</span><div><i></i></div></div>
+</div>
+<div id="cue" aria-hidden="true"><i></i><b></b></div>
+<div id="card" role="status"><span></span><b></b></div>
+<div id="cut" aria-hidden="true"><b></b></div>
+<div id="hint" role="status"></div>
+<button id="ult">放大招</button>
+<div class="tools">
+  <button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="mute" aria-label="關聲音"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</div>
+<div id="cam" hidden>
+  <div id="say" role="status"></div>
+  <canvas id="sk" width="480" height="360"></canvas>
+  <p></p><button id="recal">重新對準</button>
+  <div class="setup"><div class="bar"><i id="calib"></i></div><ol id="steps"></ol>
+  <div class="row"><button id="skip">跳過，直接打</button><button class="home">回首頁</button></div><small>影像只在這台裝置上處理，不會傳出去</small></div>
+</div>
+<div id="lost"><b>看不到人</b><span>站回鏡頭前，會自動繼續</span></div>
+<p id="sick" hidden></p>
+<section class="sheet pause" aria-label="暫停">
+  <h2>先喘口氣</h2>
+  <dl class="keys"><div><dt>← →</dt><dd>打左邊、打右邊</dd></div><div><dt>↑</dt><dd>跳</dd></div><div><dt>↓</dt><dd>蹲（按住）</dd></div><div><dt>空白鍵</dt><dd>按住集氣，滿了再按一次放大招</dd></div></dl>
+  <ul class="moves"><li><b>出拳、揮刀</b>左手打左邊，右手打右邊</li><li><b>蹲、跳</b>躲上面、躲下面的攻擊</li><li><b>集氣</b>雙手合在胸前</li><li><b>大招</b>集滿後，雙手舉高過頭</li></ul>
+  <div class="sens" role="group" aria-label="動作感應"><span>動作感應</span><button data-s="0.8">要大力</button><button data-s="1">一般</button><button data-s="1.35">輕輕動就算</button></div>
+  <div class="arms" role="group" aria-label="武器"><button data-w="knife">刀</button><button data-w="fist">拳頭</button></div>
+  <div class="row"><button id="resume" class="main">繼續打</button><button class="home">回首頁</button></div>
+</section>
+<section class="sheet over" aria-label="倒下了">
+  <h2>倒下了</h2><p id="overAt"></p>
+  <div class="arms" role="group" aria-label="武器"><button data-w="knife">刀</button><button data-w="fist">拳頭</button></div>
+  <div class="row"><button id="retry" class="main">從這關再來</button><button class="home">回首頁</button></div>
+</section>
+<section class="sheet end" aria-label="成績">
+  <h2 id="rank"></h2><p id="rankNote"></p>
+  <div id="total"></div><p id="rec"></p><dl id="stats"></dl>
+  <div class="row"><button id="again" class="main">再打一次</button><button class="home">回首頁</button></div>
+</section>
+<script type="module" src="game.js?v=12251621"></script>
+</body>
+</html>
